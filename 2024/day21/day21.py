@@ -13,6 +13,7 @@ def main():
     t_end = time.perf_counter()
     print("Time taken =", t_end - t_part1, "(s)")
 
+
 #   0   1   2
 # +---+---+---+
 # | 7 | 8 | 9 | 0
@@ -38,7 +39,12 @@ numeric_position = {
     "0": Point(1, 3),
     "A": Point(2, 3),
 }
-
+#   0   1   2
+#     +---+---+
+#     | ^ | A | 0
+# +---+---+---+
+# | < | v | > | 1
+# +---+---+---+
 direct_to_position = {
     "^": Point(1, 0),
     "A": Point(2, 0),
@@ -76,16 +82,17 @@ def recurse_boards(values: str, boards: list) -> str:
         keyboard = numeric_position
     pos_on = keyboard[on_square]
 
+    # print(f'Values {values} boards {len(boards)}')
     for value in values:
         pos_to = keyboard[value]
         motion = move_keyboards(pos_on, pos_to)
-        print(f'{len(boards)} Working on ', motion)
+        print(f'    - Board: {len(boards)} Value {value} is motion {motion} ')
         pos_on = keyboard[value]
         if len(boards) > 1:
             sum_motion += recurse_boards(motion, boards[1:])
         else:
             sum_motion += motion
-    print(len(boards), values, sum_motion)
+    print(f'Sumed: {sum_motion}' )
 
     return sum_motion
 
@@ -95,12 +102,13 @@ def part1():
     boards = [False, True, True]
 
     sum = 0
-    for code in codes[-1:]:
-        answer = recurse_boards(code, [False, True, True])
-        # number
-        num = int(code.strip("A"))
-        sum += num * len(answer)
-        print(code, answer, len(answer), num)
+    recurse_boards('379A', boards)
+    # for code in codes:
+    #     answer = recurse_boards(code, boards)
+    #     # number
+    #     num = int(code.strip("A"))
+    #     sum += num * len(answer)
+    #     print(code, answer, len(answer), num)
 
     print("Part 1 =", sum)
 
