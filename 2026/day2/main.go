@@ -1,8 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"os"
+	"slices"
 )
 
 func main() {
@@ -11,26 +13,52 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-	pattern := []rune("roygbv")
-	dist_map := make(map[[2]rune]int)
+	fmt.Println(program[:1])
+	pattern := "roygbv"
+
+	day1(pattern, program)
+	day2(pattern, program)
+}
+func pattern_dist(pattern string) map[[2]byte]int {
+	dist_map := make(map[[2]byte]int)
 	for i := range len(pattern) {
 		for j := range len(pattern) {
 			k := (i + j) % 6
-			dist_map[[2]rune{pattern[i], pattern[k]}] = j
+			if j == 0 {
+				dist_map[[2]byte{pattern[i], pattern[k]}] = 6
+			} else {
+				dist_map[[2]byte{pattern[i], pattern[k]}] = j
+			}
 		}
 	}
-	fmt.Println(dist_map)
 
-	c_char := 'a'
+	return dist_map
+}
+
+func day1(pattern string, program []byte) {
+	dist_map := pattern_dist(pattern)
+
 	distance := 0
-	for n_char := range program {
-		if c_char == n_char {
-			distance += 6
-		} else {
-			distance += dist_map[[2]byte{c_char, n_char}]
-		}
+	c_char := byte(pattern[0])
+	for _, n_char := range program {
+		distance += dist_map[[2]byte{c_char, n_char}]
 		c_char = n_char
 	}
 
 	fmt.Println("total distance:", distance)
+}
+
+func day2(pattern string, program []byte) {
+	// reorder program
+	needed_order := make(map[byte]int)
+	for i := range len(pattern) {
+		needed_order[pattern[(len(pattern)-i)%6]] = i
+	}
+
+	slices.SortFunc(program, func(a, b byte) int {
+		return cmp.Compare(needed_order[a], needed_order[b])
+	})
+
+	day1(pattern, program)
+
 }
