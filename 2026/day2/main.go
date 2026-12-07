@@ -1,4 +1,4 @@
-package main
+package day2
 
 import (
 	"cmp"
@@ -7,18 +7,16 @@ import (
 	"slices"
 )
 
-func main() {
-	program, err := os.ReadFile("day2/input.txt")
+const pattern = "roygbv"
+
+func readProgram(filename string) ([]byte, error) {
+	program, err := os.ReadFile(filename)
 	if err != nil {
 		fmt.Println(err)
-		return
 	}
-	fmt.Println(program[:1])
-	pattern := "roygbv"
-
-	day1(pattern, program)
-	day2(pattern, program)
+	return program, err
 }
+
 func pattern_dist(pattern string) map[[2]byte]int {
 	dist_map := make(map[[2]byte]int)
 	for i := range len(pattern) {
@@ -35,7 +33,7 @@ func pattern_dist(pattern string) map[[2]byte]int {
 	return dist_map
 }
 
-func day1(pattern string, program []byte) {
+func distance(program []byte) int {
 	dist_map := pattern_dist(pattern)
 
 	distance := 0
@@ -44,11 +42,22 @@ func day1(pattern string, program []byte) {
 		distance += dist_map[[2]byte{c_char, n_char}]
 		c_char = n_char
 	}
-
-	fmt.Println("total distance:", distance)
+	return distance
 }
 
-func day2(pattern string, program []byte) {
+func Part1(filename string) {
+	program, err := readProgram(filename)
+	if err != nil {
+		return
+	}
+	fmt.Println("total distance:", distance(program))
+}
+
+func Part2(filename string) {
+	program, err := readProgram(filename)
+	if err != nil {
+		return
+	}
 	// reorder program
 	needed_order := make(map[byte]int)
 	for i := range len(pattern) {
@@ -59,6 +68,5 @@ func day2(pattern string, program []byte) {
 		return cmp.Compare(needed_order[a], needed_order[b])
 	})
 
-	day1(pattern, program)
-
+	fmt.Println("total distance:", distance(program))
 }

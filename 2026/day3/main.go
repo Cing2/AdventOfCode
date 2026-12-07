@@ -1,4 +1,4 @@
-package main
+package day3
 
 import (
 	"bufio"
@@ -6,8 +6,8 @@ import (
 	"os"
 )
 
-func readGrid() ([][]bool, error) {
-	file, err := os.Open("day3/input.txt")
+func readGrid(filename string) ([][]bool, error) {
+	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Println(err)
 		return nil, err
@@ -26,41 +26,30 @@ func readGrid() ([][]bool, error) {
 		// return nil, errors.New("help me1")
 		trees = append(trees, row)
 	}
-	// if err := scanner.Err(); err != nil {
-	// 	fmt.Println("reading lines:", err)
-	// 	return nil, err
-	// }
-	fmt.Println(trees[0])
+	if err := scanner.Err(); err != nil {
+		fmt.Println("reading lines:", err)
+		return nil, err
+	}
 	return trees, nil
 }
 
-func main() {
-	trees, err := readGrid()
+func Part1(input string) {
+	trees, err := readGrid(input)
 	if err != nil {
 		return
 	}
 	nr_squares := 0
 	for j := range len(trees) - 1 {
 		for i := range len(trees[0]) - 1 {
-			return
 			// top left
 			if !trees[j][i] {
 				continue
 			}
-			// search on row
-			for k := 0; k < len(trees[0])-i; k++ {
-				if !trees[j][i+k] {
-					continue
-				}
-				// search on column
-				for m := 0; m < len(trees)-j; m++ {
-					if !trees[j+m][i] {
-						continue
-					}
-					if trees[j+m][i+k] {
-						//found square
-						nr_squares++
-					}
+			// loop potential squares
+			for k := 1; k < min(len(trees)-j, len(trees[0])-i); k++ {
+				if trees[j][i+k] && trees[j+k][i] && trees[j+k][i+k] {
+					//found square
+					nr_squares++
 				}
 			}
 		}
