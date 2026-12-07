@@ -19,14 +19,21 @@ func main() {
 	}
 	flag.Parse()
 
-	if flag.NArg() < 1 || flag.NArg() > 2 {
+	// flag stops at the first positional arg, so keep parsing to allow flags anywhere
+	var args []string
+	for rest := flag.Args(); len(rest) > 0; rest = flag.Args() {
+		args = append(args, rest[0])
+		flag.CommandLine.Parse(rest[1:])
+	}
+
+	if len(args) < 1 || len(args) > 2 {
 		flag.Usage()
 		os.Exit(2)
 	}
 
 	part := ""
-	if flag.NArg() == 2 {
-		part = flag.Arg(1)
+	if len(args) == 2 {
+		part = args[1]
 		if part != "1" && part != "2" {
 			fmt.Fprintln(os.Stderr, "part must be 1 or 2")
 			os.Exit(2)
@@ -38,7 +45,7 @@ func main() {
 		filename = "test.txt"
 	}
 
-	if err := run(flag.Arg(0), part, filename); err != nil {
+	if err := run(args[0], part, filename); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
