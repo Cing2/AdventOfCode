@@ -60,8 +60,7 @@ func Part1(input string) {
 
 func hasTree(grid [][]bool, c, r int) bool {
 	// check if x and y in range of grid and has a tree
-	return (c < len(grid)) && (r < len(grid[0])) && grid[c][r]
-
+	return (c >= 0) && (r >= 0) && (c < len(grid)) && (r < len(grid[0])) && grid[c][r]
 }
 
 func Part2(input string) {
@@ -82,9 +81,8 @@ func Part2(input string) {
 				// check for each possible rotation, split
 				for m := 0; m < k; m++ {
 					if hasTree(trees, j+m, i+k-m) &&
-						hasTree(trees, j+k-m, i+m) &&
-						hasTree(trees, j+k+m, i+k-m) {
-						fmt.Printf("Tree at: (%d, %d), (%d, %d), (%d, %d), (%d, %d)", j, i, j+m, i+k-m, j+k-m, i+m, j+k+m, i+k-m)
+						hasTree(trees, j+k-m, i-m) &&
+						hasTree(trees, j+k, i+k-m-m) {
 						nr_squares++
 					}
 				}

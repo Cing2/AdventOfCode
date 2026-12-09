@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	useSample := flag.Bool("test", false, "use sample input")
+	useSample := flag.Bool("test", false, "run every test*.txt sample input in the day's folder")
 	flag.Usage = func() {
 		fmt.Fprintln(flag.CommandLine.Output(), "Usage: go run . [--test] <day> [1|2]")
 		flag.PrintDefaults()
@@ -43,7 +43,7 @@ func main() {
 
 	filename := "input.txt"
 	if *useSample {
-		filename = "test.txt"
+		filename = "test*.txt"
 	}
 
 	if err := run(args[0], part, filename); err != nil {
@@ -65,22 +65,39 @@ func run(day, part, filename string) error {
 		return fmt.Errorf("day %s is not registered with this runner", day)
 	}
 
-	input := filepath.Join("day"+day, filename)
-	for i, solve := range parts {
-		number := fmt.Sprint(i + 1)
-		if part != "" && part != number {
-			continue
-		}
-		if solve == nil {
-			if part != "" {
-				return fmt.Errorf("day %s part %s is not implemented", day, part)
+	inputs, err := inputFiles(day, filename)
+	if err != nil {
+		return err
+	}
+	for _, input := range inputs {
+		for i, solve := range parts {
+			number := fmt.Sprint(i + 1)
+			if part != "" && part != number {
+				continue
 			}
-			continue
+			if solve == nil {
+				if part != "" {
+					return fmt.Errorf("day %s part %s is not implemented", day, part)
+				}
+				continue
+			}
+			fmt.Printf("Running day %s part %s (%s)\n", day, number, filepath.Base(input))
+			start := time.Now()
+			solve(input)
+			fmt.Println("Time:", time.Since(start))
 		}
-		fmt.Printf("Running day %s part %s\n", day, part)
-		start := time.Now()
-		solve(input)
-		fmt.Println("Time:", time.Since(start))
 	}
 	return nil
+}
+
+func inputFiles(day, filename string) ([]string, error) {
+	pattern := filepath.Join("day"+day, filename)
+	inputs, err := filepath.Glob(pattern)
+	if err != nil {
+		return nil, fmt.Errorf("find input files: %w", err)
+	}
+	if len(inputs) == 0 {
+		return nil, fmt.Errorf("no input files match %s", pattern)
+	}
+	return inputs, nil
 }
