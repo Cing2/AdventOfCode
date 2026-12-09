@@ -10,6 +10,7 @@ import (
 	"adventofcode/day1"
 	"adventofcode/day2"
 	"adventofcode/day3"
+	"adventofcode/day4"
 )
 
 func main() {
@@ -61,6 +62,8 @@ func run(day, part, filename string) error {
 		parts = [2]func(string){day2.Part1, day2.Part2}
 	case "3":
 		parts = [2]func(string){day3.Part1, day3.Part2}
+	case "4":
+		parts = [2]func(string){day4.Part1, day4.Part2}
 	default:
 		return fmt.Errorf("day %s is not registered with this runner", day)
 	}
