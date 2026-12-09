@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"adventofcode/day1"
 	"adventofcode/day2"
@@ -59,7 +60,7 @@ func run(day, part, filename string) error {
 	case "2":
 		parts = [2]func(string){day2.Part1, day2.Part2}
 	case "3":
-		parts[0] = day3.Part1
+		parts = [2]func(string){day3.Part1, day3.Part2}
 	default:
 		return fmt.Errorf("day %s is not registered with this runner", day)
 	}
@@ -76,7 +77,10 @@ func run(day, part, filename string) error {
 			}
 			continue
 		}
+		fmt.Printf("Running day %s part %s\n", day, part)
+		start := time.Now()
 		solve(input)
+		fmt.Println("Time:", time.Since(start))
 	}
 	return nil
 }
